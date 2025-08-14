@@ -136,12 +136,13 @@ def get_max_tokens_for_model(model: str) -> int:
     elif "anthropic." in model:
         base_model = model.replace("anthropic.", "").replace("-v1:0", "").replace("-v2:0", "")
     elif "@" in model:
-        base_model = model.split("@")[0]
+        # Handle Vertex format like claude-opus-4@20250514 -> claude-opus-4-20250514
+        parts = model.split("@")
+        base_model = parts[0]
+        if len(parts) > 1 and parts[1]:
+            base_model = f"{base_model}-{parts[1]}"
         if base_model == "claude-3-5-sonnet-v2":
             base_model = "claude-3-5-sonnet-20241022"
-        elif "-" in base_model and "@" not in base_model:
-            # Handle format like claude-opus-4@20250514 -> claude-opus-4-20250514
-            base_model = base_model.replace("@", "-")
     
     return MODEL_MAX_TOKENS.get(base_model, 4096)
 
@@ -154,11 +155,13 @@ def get_recommended_thinking_budget(model: str) -> int:
     elif "anthropic." in model:
         base_model = model.replace("anthropic.", "").replace("-v1:0", "").replace("-v2:0", "")
     elif "@" in model:
-        base_model = model.split("@")[0]
+        # Handle Vertex format like claude-opus-4@20250514 -> claude-opus-4-20250514
+        parts = model.split("@")
+        base_model = parts[0]
+        if len(parts) > 1 and parts[1]:
+            base_model = f"{base_model}-{parts[1]}"
         if base_model == "claude-3-5-sonnet-v2":
             base_model = "claude-3-5-sonnet-20241022"
-        elif "-" in base_model and "@" not in base_model:
-            base_model = base_model.replace("@", "-")
     
     return RECOMMENDED_THINKING_BUDGETS.get(base_model, 10000)
 
@@ -551,42 +554,45 @@ async def sampling_loop(
     if max_tokens is None:
         max_tokens = get_max_tokens_for_model(model)
 
+    # Configure client once to avoid repeated construction and ensure safe timeouts
+    # Use a read timeout that is less than the total timeout with a reasonable floor
+    safe_total_timeout = float(api_timeout)
+    safe_read_timeout = max(1.0, min(safe_total_timeout * 0.8, safe_total_timeout - 10.0))
+
+    if provider == APIProvider.ANTHROPIC:
+        client = Anthropic(
+            api_key=api_key,
+            timeout=httpx.Timeout(
+                timeout=safe_total_timeout,
+                read=safe_read_timeout,
+                write=120.0,
+                connect=30.0,
+            ),
+        )
+    elif provider == APIProvider.VERTEX:
+        client = AnthropicVertex(
+            timeout=httpx.Timeout(
+                timeout=safe_total_timeout,
+                read=safe_read_timeout,
+                write=120.0,
+                connect=30.0,
+            ),
+        )
+    elif provider == APIProvider.BEDROCK:
+        client = AnthropicBedrock(
+            timeout=httpx.Timeout(
+                timeout=safe_total_timeout,
+                read=safe_read_timeout,
+                write=120.0,
+                connect=30.0,
+            ),
+        )
+    else:
+        raise RuntimeError(f"Unsupported provider: {provider}")
+
     while True:
         if only_n_most_recent_images:
             _maybe_filter_to_n_most_recent_images(messages, only_n_most_recent_images)
-
-        if provider == APIProvider.ANTHROPIC:
-            # Enhanced timeout configuration using user-configurable timeout
-            read_timeout = min(api_timeout * 0.8, api_timeout - 10)  # Leave buffer for processing
-            client = Anthropic(
-                api_key=api_key, 
-                timeout=httpx.Timeout(
-                    timeout=float(api_timeout),  # Total timeout from user setting
-                    read=read_timeout,           # Read timeout with buffer
-                    write=120.0,                 # 2 minute write timeout for large requests
-                    connect=30.0                 # 30 second connect timeout
-                )
-            )
-        elif provider == APIProvider.VERTEX:
-            read_timeout = min(api_timeout * 0.8, api_timeout - 10)
-            client = AnthropicVertex(
-                timeout=httpx.Timeout(
-                    timeout=float(api_timeout),
-                    read=read_timeout,
-                    write=120.0,
-                    connect=30.0
-                )
-            )
-        elif provider == APIProvider.BEDROCK:
-            read_timeout = min(api_timeout * 0.8, api_timeout - 10)
-            client = AnthropicBedrock(
-                timeout=httpx.Timeout(
-                    timeout=float(api_timeout),
-                    read=read_timeout,
-                    write=120.0,
-                    connect=30.0
-                )
-            )
 
         # Prepare API call parameters
         api_params = {
@@ -634,7 +640,7 @@ async def sampling_loop(
             raw_response = client.beta.messages.with_raw_response.create(**api_params)
         except (httpx.TimeoutException, httpx.ReadTimeout, httpx.ConnectTimeout) as e:
             # Enhanced timeout error handling based on Anthropic best practices
-            timeout_duration = getattr(client, 'timeout', api_timeout)
+            timeout_duration = safe_total_timeout
             thinking_info = ""
             if enable_extended_thinking:
                 thinking_info = f" (Extended thinking budget: {thinking_budget_tokens:,} tokens)"

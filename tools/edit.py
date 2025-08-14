@@ -1,6 +1,7 @@
 from collections import defaultdict
 from pathlib import Path
 from typing import Literal, get_args
+import shlex
 
 # Import removed - using generic dict for to_params() return type
 
@@ -120,8 +121,10 @@ class EditTool(BaseAnthropicTool):
             if view_range:
                 return ToolResult(error="❌ **Invalid parameter:** The `view_range` parameter cannot be used when viewing directories")
 
+            # Quote the path to prevent command injection or glob expansion issues
+            safe_path = shlex.quote(str(path))
             _, stdout, stderr = await run(
-                rf"find {path} -maxdepth 2 -not -path '*/\.*'"
+                f"find {safe_path} -maxdepth 2 -not -path '*/\\.*'"
             )
             if not stderr:
                 stdout = f"📁 **Directory contents of {path}** (up to 2 levels, excluding hidden files):\n{stdout}\n"
