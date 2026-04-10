@@ -1,6 +1,11 @@
-# Claude Computer Use for Mac 🚀
+# Claude Computer Use for Mac
 
 Enhanced version of [Anthropic Computer Use](https://github.com/anthropics/anthropic-quickstarts/blob/main/computer-use-demo/README.md) optimized for macOS with **Claude 4 support**, **Extended Thinking**, and **comprehensive enhancements**.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![Anthropic](https://img.shields.io/badge/Anthropic-Claude%204-blueviolet)](https://anthropic.com)
+[![macOS](https://img.shields.io/badge/macOS-Monterey%2B-000000?logo=apple)](https://www.apple.com/macos/)
 
 ## 🆕 Latest Enhancements (2025)
 
@@ -136,9 +141,8 @@ Enhanced version of [Anthropic Computer Use](https://github.com/anthropics/anthr
 
 #### Quick Setup (Recommended)
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd mac_computer_use-1
+git clone https://github.com/swilliams9772/mac_computer_use.git
+cd mac_computer_use
 
 # Run the automated setup script
 ./setup.sh
@@ -153,9 +157,8 @@ cd mac_computer_use-1
 
 #### Manual Setup
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd mac_computer_use-1
+git clone https://github.com/swilliams9772/mac_computer_use.git
+cd mac_computer_use
 
 # Create virtual environment
 python -m venv venv
@@ -260,26 +263,30 @@ silicon_tool.monitor(
 )
 ```
 
-## 📁 Project Structure
+## Project Structure
 
 ```
-mac_computer_use-1/
-├── tools/                      # Tool implementations
-│   ├── __init__.py            # Tool exports
-│   ├── base.py                # Base tool classes
-│   ├── collection.py          # Tool collection manager
-│   ├── computer.py            # Computer use tool
-│   ├── edit.py                # Text editor tool
-│   ├── bash.py                # Bash execution tool
-│   ├── applescript.py         # AppleScript automation (custom)
-│   ├── silicon.py             # Apple Silicon monitoring (custom)
-│   └── run.py                 # Command execution utilities
-├── loop.py                    # Main sampling loop
-├── app.py                     # Streamlit UI
-├── cli.py                     # CLI interface
-├── requirements.txt           # Python dependencies
-├── Dockerfile                 # Container configuration
-└── README.md                  # This file
+mac_computer_use/
+├── tools/                           # Tool implementations
+│   ├── __init__.py                  # Tool exports
+│   ├── base.py                      # Base tool classes
+│   ├── collection.py                # Tool collection manager
+│   ├── computer.py                  # Computer use tool (mouse/keyboard/screen)
+│   ├── edit.py                      # Text editor tool
+│   ├── bash.py                      # Bash execution tool
+│   ├── applescript.py               # AppleScript automation (custom)
+│   ├── silicon.py                   # Apple Silicon monitoring (custom)
+│   └── run.py                       # Command execution utilities
+├── anthropic_docs_md/               # Anthropic documentation reference
+├── loop.py                          # Main sampling loop
+├── app.py                           # Streamlit web UI
+├── cli.py                           # CLI interface
+├── setup.sh                         # Automated setup script
+├── requirements.txt                 # Python dependencies
+├── Dockerfile                       # Container configuration
+├── .gitignore                       # Git ignore rules
+├── LICENSE                          # MIT License
+└── README.md                        # This file
 ```
 
 ## 🎯 Usage Examples
@@ -396,21 +403,21 @@ See `requirements.txt` for complete list:
 - pillow>=10.0.0
 - And others...
 
-## 🤝 Contributing
+## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to submit pull requests, report issues, and contribute to the project.
 
-## 📄 License
+## License
 
-This project is licensed under the same terms as the original Anthropic Computer Use demo.
+This project is licensed under the [MIT License](LICENSE).
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - [Anthropic](https://anthropic.com) for Claude and Computer Use tools
 - [Original Computer Use Demo](https://github.com/anthropics/anthropic-quickstarts)
 - [Mac Computer Use](https://github.com/deedy/mac_computer_use) fork
 - macOS and Apple Silicon optimization community
+
+---
+
+**[Report a Bug](https://github.com/swilliams9772/mac_computer_use/issues/new?template=bug_report.md)** &middot; **[Request a Feature](https://github.com/swilliams9772/mac_computer_use/issues/new?template=feature_request.md)**

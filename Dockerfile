@@ -36,4 +36,4 @@ ENV STREAMLIT_SERVER_ADDRESS=0.0.0.0
 HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health
 
 # Set entry point to run Streamlit
-ENTRYPOINT ["/app/venv/bin/streamlit", "run", "streamlit.py", "--server.address", "0.0.0.0"]
+ENTRYPOINT ["/app/venv/bin/streamlit", "run", "app.py", "--server.address", "0.0.0.0"]

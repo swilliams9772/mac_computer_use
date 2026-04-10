@@ -179,9 +179,7 @@ Thumbs.db
 *.swp
 *.swo
 
-# Test files (temporary)
-test_*.py
-*_test.py
+# Test artifacts
 test_success.txt
 
 # Application specific
